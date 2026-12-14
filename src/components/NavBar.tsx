@@ -95,8 +95,8 @@ export function NavBar({ onOpenQuiz }: NavBarProps) {
                 : 'px-3 py-2.5 text-[10px] tracking-[0.16em] sm:px-7 sm:py-4 sm:text-sm sm:tracking-[0.2em]',
             )}
           >
-            <span className="hidden sm:inline">Train met My Humble</span>
-            <span className="sm:hidden">Start</span>
+            <span className="hidden sm:inline">Start je gratis intake</span>
+            <span className="sm:hidden">Gratis intake</span>
           </button>
         </div>
         <div

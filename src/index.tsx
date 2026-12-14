@@ -8,7 +8,8 @@ import { NavBar } from './components/NavBar';
 import { PrivacyOverlay } from './components/PrivacyOverlay';
 import { QuizModal } from './components/QuizModal';
 import { SectionHeader } from './components/SectionHeader';
-import { benefits, COMPANY_EMAIL, faqs, IMAGES, pillars, quizSteps, testimonials, WEB3FORMS_KEY, type PackageKey, type QuizAnswers, type TrainingFrequencyKey } from './data/siteContent';
+import { StickyCta } from './components/StickyCta';
+import { benefits, COMPANY_EMAIL, faqs, IMAGES, pillars, quizSteps, steps, testimonials, WEB3FORMS_KEY, type PackageKey, type QuizAnswers, type TrainingFrequencyKey } from './data/siteContent';
 import { APP_ROUTE_CHANGE_EVENT, getConsentPreferences, hasConsentChoice, setConsentPreferences, setVirtualRoute, syncClarityPageContext, clarityEvent, trackEvent, trackPageView, triggerInitialAnalyticsHit, type ConsentPreferences } from './lib/tracking';
 import { cn, primaryButtonClass } from './lib/utils';
 
@@ -83,7 +84,11 @@ function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }
 function BenefitSection() {
   return (
     <section id="waarom" className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20 md:px-10 lg:px-16">
-      <SectionHeader eyebrow="Waarom My Humble" title="Gebouwd voor mensen die sterker willen leven, niet alleen trainen." />
+      <SectionHeader
+        eyebrow="Why My Humble"
+        title="Train hard. Stay humble. Win."
+        description="Voor iedereen die klaar is met half beginnen en weer stoppen. Hier krijg je een plan, een coach en het ritme om het vol te houden."
+      />
       <div className="grid gap-6 lg:grid-cols-3">
         {benefits.map((benefit, index) => (
           <Reveal key={benefit.title} delay={index * 0.08}>
@@ -112,9 +117,9 @@ function PillarSection() {
     <section className="border-y border-white/10 bg-white/[0.03]">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20 md:px-10 lg:px-16">
         <SectionHeader
-          eyebrow="De basis"
-          title="Drie pijlers waarop My Humble staat."
-          description="My Humble gaat niet alleen over trainen. Het gaat over structuur, kracht en afspraken met jezelf nakomen."
+          eyebrow="The Humble Code"
+          title="Stay humble. Become a champion."
+          description="Humble betekent: niet lullen maar poetsen. Champion is waar je naartoe bouwt. Drie regels, elke dag."
         />
         <div className="grid gap-6 lg:grid-cols-3">
           {pillars.map((pillar) => (
@@ -130,7 +135,33 @@ function PillarSection() {
   );
 }
 
-function AboutSection() {
+function HowItWorksSection({ onOpenQuiz }: { onOpenQuiz: () => void }) {
+  return (
+    <section id="hoe" className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20 md:px-10 lg:px-16">
+      <SectionHeader eyebrow="How it works" title="Three steps. Zero excuses." />
+      <div className="grid gap-6 lg:grid-cols-3">
+        {steps.map((item, index) => (
+          <Reveal key={item.number} delay={index * 0.08}>
+            <div className="relative h-full rounded-[2rem] border border-white/10 bg-white/[0.03] p-7 sm:p-8">
+              <p className="text-5xl font-black text-[#2872fa]">{item.number}</p>
+              <h3 className="mt-5 text-2xl font-black uppercase">{item.title}</h3>
+              <p className="mt-4 text-base leading-8 text-white/68">{item.text}</p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={onOpenQuiz}
+        className={cn(primaryButtonClass, 'mt-8 w-full px-5 py-3.5 text-[11px] sm:w-auto sm:px-8 sm:py-4 sm:text-sm')}
+      >
+        Start je gratis intake
+      </button>
+    </section>
+  );
+}
+
+function AboutSection({ onOpenQuiz }: { onOpenQuiz: () => void }) {
   return (
     <section id="over" className="border-y border-white/10 bg-white/[0.03]">
       <div className="mx-auto grid max-w-7xl gap-6 px-5 py-16 sm:gap-8 sm:px-6 sm:py-20 md:px-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch lg:px-16">
@@ -142,13 +173,20 @@ function AboutSection() {
           />
         </div>
         <div className="rounded-[2rem] border border-white/10 bg-black/50 p-6 text-[15px] leading-7 text-white/75 sm:p-10 sm:text-base sm:leading-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#2872fa] sm:text-sm sm:tracking-[0.4em]">Over My Humble</p>
-          <h2 className="mt-3 text-[2rem] font-black uppercase leading-[1.02] sm:mt-4 sm:text-5xl sm:leading-tight">Meer dan een sportmerk.</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#2872fa] sm:text-sm sm:tracking-[0.4em]">The story</p>
+          <h2 className="mt-3 text-[2rem] font-black uppercase leading-[1.02] sm:mt-4 sm:text-5xl sm:leading-tight">From 40 kg overweight to coach.</h2>
           <p className="mt-8">Ik ben Lars Keijzer, oprichter van My Humble.</p>
-          <p className="mt-6">Van mijn achtste tot mijn achttiende kampte ik met overgewicht. Op mijn zwaarste punt zat ik ongeveer 40 kilo boven een gezond gewicht.</p>
-          <p className="mt-6">Tijdens de coronaperiode besloot ik het anders te doen. Geen excuses meer. In acht maanden tijd heb ik ervaren wat discipline, structuur en sport écht kunnen betekenen.</p>
-          <p className="mt-6">Na mijn terugkeer in Nederland ontstond My Humble. Vanuit het geloof dat echte verandering voor iedereen mogelijk is, als je het op de juiste manier aanpakt.</p>
-          <p className="mt-6">Mijn doel is simpel: jou helpen om sterker, fitter en zelfverzekerder te worden op een manier die je ook echt volhoudt.</p>
+          <p className="mt-6">Van mijn achtste tot mijn achttiende had ik overgewicht. Op mijn zwaarste punt zat ik zo’n 40 kilo boven een gezond gewicht. Ik ken de schaamte, de twijfel en het steeds opnieuw beginnen.</p>
+          <p className="mt-6">Tijdens corona trok ik de grens. Geen excuses meer. In acht maanden ontdekte ik wat discipline, structuur en training écht met je doen.</p>
+          <p className="mt-6">Daaruit is My Humble geboren. Want als het mij lukte, lukt het jou ook. Met de juiste aanpak en iemand die je scherp houdt.</p>
+          <p className="mt-6 font-semibold text-white">Jij levert de inzet. Ik lever het plan, de begeleiding en de stok achter de deur.</p>
+          <button
+            type="button"
+            onClick={onOpenQuiz}
+            className={cn(primaryButtonClass, 'mt-8 w-full px-5 py-3.5 text-[11px] sm:w-auto sm:px-8 sm:py-4 sm:text-sm')}
+          >
+            Start je gratis intake
+          </button>
         </div>
       </div>
     </section>
@@ -158,7 +196,7 @@ function AboutSection() {
 function ReviewsSection() {
   return (
     <section id="reviews" className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20 md:px-10 lg:px-16">
-      <SectionHeader eyebrow="Reviews" title="Wat mensen ervaren wanneer ze instappen." />
+      <SectionHeader eyebrow="Results" title="Real people. Real results." description="Geen modellen of stockfoto-succesverhalen. Dit zijn mensen die bij My Humble trainen." />
       <div className="grid gap-6 lg:grid-cols-3">
         {testimonials.map((item, index) => (
           <Reveal key={item.name} delay={index * 0.08}>
@@ -166,8 +204,8 @@ function ReviewsSection() {
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(40,114,250,0.14),_transparent_32%)] opacity-80" />
               <div className="relative mb-6 flex items-center justify-between">
                 <div className="text-6xl font-black leading-none text-[#2872fa]">“</div>
-                <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-white/45">
-                  Review
+                <div className="rounded-full border border-[#2872fa]/40 bg-[#2872fa]/15 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-white">
+                  {item.result}
                 </div>
               </div>
               <div className="relative flex h-full flex-col">
@@ -239,7 +277,7 @@ function FaqSection() {
   return (
     <section id="faq" className="border-y border-white/10 bg-white/[0.03]">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20 md:px-10 lg:px-16">
-        <SectionHeader eyebrow="FAQ" title="Helder voordat je jouw volgende stap zet." />
+        <SectionHeader eyebrow="FAQ" title="No doubts left." />
         <div className="rounded-[2rem] border border-white/10 bg-black/50 p-5 sm:p-8 lg:p-10">
           <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex items-center gap-3">
@@ -348,10 +386,10 @@ function CtaSection({ onOpenQuiz }: { onOpenQuiz: () => void }) {
       <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#2872fa]/20 via-black to-black sm:rounded-[2.5rem]">
         <div className="grid lg:grid-cols-[1fr_0.9fr] lg:items-stretch">
           <div className="p-6 sm:p-12 lg:p-16">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white/60 sm:text-sm sm:tracking-[0.4em]">Start jouw intake</p>
-            <h2 className="mt-3 text-[2rem] font-black uppercase leading-[1.02] sm:mt-4 sm:text-5xl sm:leading-tight">Klaar om sterker te leven?</h2>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white/60 sm:text-sm sm:tracking-[0.4em]">Your move</p>
+            <h2 className="mt-3 text-[2rem] font-black uppercase leading-[1.02] sm:mt-4 sm:text-5xl sm:leading-tight">Stop waiting. Start training.</h2>
             <p className="mt-4 max-w-2xl text-[15px] leading-7 text-white/72 sm:mt-5 sm:text-base">
-              Zet vandaag de eerste stap en ontdek welk pakket past bij jouw doel, jouw ritme en wat jij nodig hebt.
+              14 dagen gratis. Niet goed, geld terug. Het enige wat jij hoeft te doen is de eerste stap zetten. De intake kost je twee minuten.
             </p>
             <button
               type="button"
@@ -361,7 +399,7 @@ function CtaSection({ onOpenQuiz }: { onOpenQuiz: () => void }) {
                 'mt-7 w-full px-5 py-3 text-[11px] shadow-[0_0_30px_rgba(40,114,250,0.22)] sm:mt-8 sm:w-auto sm:px-7 sm:py-4 sm:text-sm',
               )}
             >
-              Train met My Humble
+              Start je gratis intake
             </button>
           </div>
           <div className="relative min-h-[240px] overflow-hidden sm:min-h-[320px]">
@@ -657,8 +695,14 @@ export default function SportLandingPage() {
     });
   }
 
+  function openQuiz() {
+    setStartAtPackages(false);
+    setInitialPackageKey(null);
+    setQuizOpen(true);
+  }
+
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-[#2872fa] selection:text-white">
+    <div className="min-h-screen bg-black pb-20 text-white selection:bg-[#2872fa] selection:text-white sm:pb-0">
       <NavBar
         onOpenQuiz={() => {
           setStartAtPackages(false);
@@ -666,24 +710,13 @@ export default function SportLandingPage() {
           setQuizOpen(true);
         }}
       />
-      <Hero
-        onOpenQuiz={() => {
-          setStartAtPackages(false);
-          setInitialPackageKey(null);
-          setQuizOpen(true);
-        }}
-      />
-      <BenefitSection />
-      <PillarSection />
-      <AboutSection />
-      <CtaSection
-        onOpenQuiz={() => {
-          setStartAtPackages(false);
-          setInitialPackageKey(null);
-          setQuizOpen(true);
-        }}
-      />
+      <Hero onOpenQuiz={openQuiz} />
+      <AboutSection onOpenQuiz={openQuiz} />
       <ReviewsSection />
+      <BenefitSection />
+      <HowItWorksSection onOpenQuiz={openQuiz} />
+      <PillarSection />
+      <CtaSection onOpenQuiz={openQuiz} />
       <FaqSection />
       <Footer
         onOpenQuiz={() => {
@@ -712,6 +745,8 @@ export default function SportLandingPage() {
           />
         ) : null}
       </AnimatePresence>
+
+      <StickyCta onOpenQuiz={openQuiz} hidden={quizOpen || privacyOpen || consentOpen || consentManageOpen || Boolean(packageNotice)} />
 
       <AnimatePresence>{privacyOpen ? <PrivacyOverlay onClose={() => setPrivacyOpen(false)} /> : null}</AnimatePresence>
 

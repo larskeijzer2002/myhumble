@@ -36,11 +36,9 @@ export function Hero({ onOpenQuiz }: HeroProps) {
             transition={{ duration: 0.8, delay: 0.1 }}
             className="mt-5 max-w-[12rem] text-[2.85rem] font-black uppercase leading-[0.9] tracking-tight sm:mt-6 sm:max-w-none sm:text-6xl lg:text-8xl"
           >
-            Become
+            Built,
             <br />
-            your strongest
-            <br />
-            version
+            not born.
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -48,8 +46,8 @@ export function Hero({ onOpenQuiz }: HeroProps) {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="mt-5 max-w-[21rem] text-[15px] leading-7 text-white/75 sm:mt-6 sm:max-w-2xl sm:text-lg sm:leading-8"
           >
-            My Humble is er voor mensen die meer willen dan alleen trainen. Hier draait het om sterker worden, meer
-            grip krijgen op je ritme en jezelf serieus nemen.
+            Personal training en online coaching vanuit Delfgauw. Ik zat zelf 40 kilo te zwaar en weet wat ervoor
+            nodig is. Nu help ik jou sterker, fitter en zelfverzekerder worden.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -58,17 +56,30 @@ export function Hero({ onOpenQuiz }: HeroProps) {
             className="mt-8 flex w-full max-w-md flex-col gap-3 sm:mt-10 sm:max-w-2xl sm:flex-row sm:gap-4"
           >
             <button type="button" onClick={onOpenQuiz} className={cn(primaryButtonClass, 'w-full px-5 py-3.5 text-[11px] sm:min-w-[240px] sm:px-7 sm:py-4 sm:text-sm')}>
-              Claim je plek nu
+              Start je gratis intake
             </button>
             <a
-              href="#waarom"
+              href="#over"
               className={cn(
                 'inline-flex w-full items-center justify-center rounded-full border border-white/20 px-5 py-3.5 text-[11px] font-black uppercase tracking-[0.2em] text-white transition hover:bg-white hover:text-black sm:min-w-[220px] sm:px-8 sm:py-4 sm:text-sm sm:tracking-[0.25em]',
               )}
             >
-              Ontdek meer
+              Lees mijn verhaal
             </a>
           </motion.div>
+          <motion.ul
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-black uppercase tracking-[0.16em] text-white/70 sm:mt-8 sm:text-xs sm:tracking-[0.2em]"
+          >
+            {['14 dagen gratis', 'Niet goed, geld terug', 'Intake in 2 min'].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span className="text-[#2872fa]">✓</span>
+                {item}
+              </li>
+            ))}
+          </motion.ul>
         </div>
       </div>
     </section>

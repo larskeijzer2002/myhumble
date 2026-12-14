@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
-import { COMPANY_EMAIL, LOGO_SRC } from '../data/siteContent';
+import { COMPANY_EMAIL, LOGO_SRC, WHATSAPP_NUMBER } from '../data/siteContent';
 import { cn, primaryButtonClass } from '../lib/utils';
 import { IconInstagram, IconLinkedIn, IconTikTok } from './icons';
 
@@ -54,7 +54,7 @@ export function Footer({ onOpenQuiz, onOpenPrivacy, onOpenConsent }: FooterProps
               </div>
             </div>
             <p className="mt-5 text-[15px] leading-7 text-white/62 sm:mt-6 sm:text-base sm:leading-8">
-              Fitness coaching voor mensen die fitter willen worden, meer structuur willen opbouwen en zich beter willen voelen in het dagelijks leven.
+              Personal training en online coaching vanuit Delfgauw. Voor iedereen die klaar is met twijfelen en sterker wil worden. Built, not born.
             </p>
             <button
               type="button"
@@ -64,7 +64,7 @@ export function Footer({ onOpenQuiz, onOpenPrivacy, onOpenConsent }: FooterProps
                 'mt-6 w-full px-5 py-3 text-[11px] shadow-[0_0_30px_rgba(40,114,250,0.22)] sm:w-auto sm:px-7 sm:py-4 sm:text-sm',
               )}
             >
-              Train met My Humble
+              Start je gratis intake
             </button>
             <div className="mt-6 flex gap-4">
               <SocialButton href="#" label="Instagram" highlighted>
@@ -81,9 +81,9 @@ export function Footer({ onOpenQuiz, onOpenPrivacy, onOpenConsent }: FooterProps
           <div className="border-t border-white/10 pt-6 sm:pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
             <p className="text-xs font-black uppercase tracking-[0.28em] text-white/45">Navigatie</p>
             <div className="mt-5 flex flex-col gap-4 text-sm uppercase tracking-[0.18em] text-white/70">
-              <a href="#waarom" className="transition hover:text-white">Waarom My Humble</a>
-              <a href="#over" className="transition hover:text-white">Over</a>
-              <a href="#reviews" className="transition hover:text-white">Reviews</a>
+              <a href="#over" className="transition hover:text-white">Story</a>
+              <a href="#reviews" className="transition hover:text-white">Results</a>
+              <a href="#hoe" className="transition hover:text-white">How it works</a>
               <a href="#faq" className="transition hover:text-white">FAQ</a>
             </div>
           </div>
@@ -93,10 +93,13 @@ export function Footer({ onOpenQuiz, onOpenPrivacy, onOpenConsent }: FooterProps
               <a href={`mailto:${COMPANY_EMAIL}`} className="uppercase tracking-[0.18em] transition hover:text-white">
                 {COMPANY_EMAIL}
               </a>
+              <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="uppercase tracking-[0.18em] transition hover:text-white">
+                WhatsApp +31 6 38396331
+              </a>
               <p className="uppercase tracking-[0.18em] text-white/45">Nederland</p>
               <p className="text-white/60">Burgemeester Molenbroekstraat, Delfgauw</p>
               <p className="leading-7 text-white/55">
-                Klaar om te beginnen? Doorloop de intake en kijk welk pakket het beste past bij jouw doel en jouw week.
+                Vragen? Mail of app ons gerust. We reageren snel en persoonlijk.
               </p>
             </div>
           </div>
@@ -110,8 +113,7 @@ export function Footer({ onOpenQuiz, onOpenPrivacy, onOpenConsent }: FooterProps
             <button type="button" onClick={onOpenConsent} className="transition hover:text-white/60">
               Cookies
             </button>
-            <a href="#faq" className="transition hover:text-white/60">Terms</a>
-            <a href="#faq" className="transition hover:text-white/60">Support</a>
+            <a href={`mailto:${COMPANY_EMAIL}`} className="transition hover:text-white/60">Contact</a>
           </div>
         </div>
       </div>

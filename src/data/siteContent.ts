@@ -20,6 +20,12 @@ export type Benefit = {
   image: string;
 };
 
+export type Step = {
+  number: string;
+  title: string;
+  text: string;
+};
+
 export type Pillar = {
   number: string;
   title: string;
@@ -27,6 +33,7 @@ export type Pillar = {
 };
 
 export type Testimonial = {
+  result: string;
   quote: string;
   name: string;
   role: string;
@@ -88,38 +95,57 @@ export type QuizAnswers = {
 };
 
 export const navItems = [
-  { label: 'Waarom', href: '#waarom' },
-  { label: 'Over', href: '#over' },
-  { label: 'Reviews', href: '#reviews' },
+  { label: 'Story', href: '#over' },
+  { label: 'Results', href: '#reviews' },
+  { label: 'How it works', href: '#hoe' },
   { label: 'FAQ', href: '#faq' },
 ];
 
 export const benefits: Benefit[] = [
   {
-    title: '14 dagen gratis proberen',
-    text: 'Probeer het eerst uit en ervaar meteen wat structuur, begeleiding en duidelijkheid met je doen.',
+    title: 'Risk-free start',
+    text: 'Je start met 14 dagen gratis. Past het niet? Dan krijg je je geld terug. Zonder gedoe, zonder kleine lettertjes.',
     image: IMAGES.gym,
   },
   {
-    title: 'Training met karakter',
-    text: 'Geen verkooppraatjes, maar een aanpak die draait om focus, progressie en blijven opdagen.',
+    title: 'No fluff. Just work.',
+    text: 'Geen verkooppraatjes, geen crash-diëten, geen vage schema’s. Een plan dat klopt en een coach die je scherp houdt.',
     image: IMAGES.discipline,
   },
   {
-    title: 'Gemaakt voor resultaat',
-    text: 'Voor mensen die niet alleen fitter willen worden, maar ook sterker in hun dag willen staan.',
+    title: 'Results that stick',
+    text: 'Niet twee weken hard gaan en dan weer stoppen. Je bouwt gewoontes en kracht die blijven, ook als de motivatie even zakt.',
     image: IMAGES.transform,
   },
 ];
 
+export const steps: Step[] = [
+  {
+    number: '01',
+    title: 'Do the intake',
+    text: 'Vijf korte vragen over je doel, je niveau en je week. Klaar in ongeveer twee minuten.',
+  },
+  {
+    number: '02',
+    title: 'Pick your plan',
+    text: 'Je ziet direct welk traject bij je past: 1-op-1 in de gym, online coaching of het programma in de app.',
+  },
+  {
+    number: '03',
+    title: 'Start strong',
+    text: 'We nemen persoonlijk contact met je op en je begint met 14 dagen gratis. Vanaf dag één weet je precies wat je moet doen.',
+  },
+];
+
 export const pillars: Pillar[] = [
-  { number: '01', title: 'Discipline', text: 'Je bouwt een ritme op dat ook blijft staan op dagen dat je geen zin hebt.' },
-  { number: '02', title: 'Kracht', text: 'Je werkt aan een sterker lichaam met een aanpak die duidelijk en haalbaar is.' },
-  { number: '03', title: 'Mindset', text: 'Sport wordt niet iets wat je erbij doet, maar iets wat je echt volhoudt.' },
+  { number: '01', title: 'Discipline', text: 'Opdagen, ook als je geen zin hebt. Precies daar wordt het verschil gemaakt.' },
+  { number: '02', title: 'Strength', text: 'Sterker in de gym. Sterker in je hoofd. Sterker in je dag.' },
+  { number: '03', title: 'Mindset', text: 'Geen excuses, geen shortcuts. Elke week een stap vooruit, hoe klein ook.' },
 ];
 
 export const testimonials: Testimonial[] = [
   {
+    result: '+10 kg',
     quote:
       'My Humble heeft mij niet alleen fysiek geholpen door 10 kilo aan te komen, maar ook om meer energie gedurende de dag te hebben. Die combinatie maakt voor mij echt het verschil.',
     name: 'Ruben',
@@ -127,6 +153,7 @@ export const testimonials: Testimonial[] = [
     image: IMAGES.gym,
   },
   {
+    result: 'Meer uit elke training',
     quote:
       'Door de drukte had ik vaak geen tijd om zelf uit te zoeken wat ik precies moest doen in de sportschool. Bij My Humble heb ik die duidelijkheid wel, waardoor ik veel meer uit mijn trainingen haal dan wanneer ik zelf maar wat zou doen.',
     name: 'Jordi',
@@ -134,6 +161,7 @@ export const testimonials: Testimonial[] = [
     image: IMAGES.online,
   },
   {
+    result: '−16 kg',
     quote:
       'Door het traject bij My Humble ben ik 16 kilo afgevallen. Ik merk vooral dat ik veel actiever ben geworden en gedurende de dag steeds meer kan doen zonder dat het me direct leegtrekt.',
     name: 'Ronald',
@@ -188,32 +216,32 @@ export const faqs: Faq[] = [
 export const quizSteps: QuizStep[] = [
   {
     key: 'goal',
-    eyebrow: 'Application quiz',
+    eyebrow: 'Step 1 · Your goal',
     title: 'Wat wil je met My Humble bereiken?',
     options: ['Spiermassa opbouwen', 'Sterker en fitter worden', 'Discipline en routine bouwen'],
   },
   {
     key: 'level',
-    eyebrow: 'Jouw niveau',
+    eyebrow: 'Step 2 · Your level',
     title: 'Waar sta je nu?',
     options: ['Ik begin net', 'Ik train al regelmatig', 'Ik wil serieus doorgroeien'],
   },
   {
     key: 'commitment',
-    eyebrow: 'Commitment',
+    eyebrow: 'Step 3 · Commitment',
     title: 'Hoe serieus ben je over je volgende niveau?',
     options: ['Ik wil rustig starten', 'Ik ben klaar voor structuur', 'Ik ga all-in op progressie'],
   },
   {
     key: 'profile',
-    eyebrow: 'Jouw profiel',
+    eyebrow: 'Step 4 · Your profile',
     title: 'Vertel kort iets over jezelf.',
     options: [],
   },
   {
     key: 'details',
-    eyebrow: 'Persoonlijke intake',
-    title: 'Laat je gegevens achter, dan kijken we persoonlijk met je mee.',
+    eyebrow: 'Last step',
+    title: 'Laatste stap. Waar kunnen we je bereiken?',
     options: [],
   },
 ];

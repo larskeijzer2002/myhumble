@@ -38,22 +38,19 @@ export function ConsentBanner({
     <div className="fixed inset-x-0 bottom-0 z-[98] px-4 pb-4 sm:px-6 sm:pb-6">
       <div className="mx-auto max-w-4xl overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#06080d]/95 shadow-[0_24px_80px_rgba(0,0,0,0.4)] backdrop-blur-2xl">
         <div className="h-px w-full bg-gradient-to-r from-transparent via-[#2872fa]/45 to-transparent" />
-        <div className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:p-6">
+        <div className="grid gap-3 p-4 sm:gap-5 sm:p-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:p-6">
           <div>
             <p className="text-[11px] font-black uppercase tracking-[0.22em] text-[#2872fa]">Cookies</p>
-            <h3 className="mt-2 text-xl font-black uppercase leading-tight text-white sm:text-2xl">
+            <h3 className="mt-2 hidden text-xl font-black uppercase leading-tight text-white sm:block sm:text-2xl">
               Cookievoorkeuren
             </h3>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white/72">
-              Door op <span className="font-semibold text-white">‘Accepteer alle cookies’</span> te klikken, ga je akkoord met het opslaan van cookies op je apparaat om de website beter te laten werken en om het gebruik van de site te analyseren.
-            </p>
-            <p className="mt-2 text-sm leading-6 text-white/52">
-              Je voorkeuren kun je later altijd weer aanpassen via de cookie-instellingen.
+            <p className="mt-2 max-w-xl text-[13px] leading-5 text-white/72 sm:mt-3 sm:text-sm sm:leading-6">
+              We gebruiken cookies om de site te verbeteren en het gebruik te analyseren. Je kunt dit later altijd aanpassen.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 justify-end">
-            <div className="flex flex-col gap-3">
+          <div className="flex flex-col justify-end gap-3">
+            <div className="flex flex-col gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={onAcceptAnalytics}
@@ -64,13 +61,13 @@ export function ConsentBanner({
               >
                 Accepteer alle cookies
               </button>
-              <div className="flex flex-col gap-2.5 sm:flex-row">
+              <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-row">
                 <button
                   type="button"
                   onClick={onRejectAnalytics}
-                  className={cn(ghostButtonClass, 'w-full px-5 py-3 text-[11px] sm:px-7 sm:py-4 sm:text-sm')}
+                  className={cn(ghostButtonClass, 'w-full px-3 py-2.5 text-[10px] tracking-[0.12em] sm:px-7 sm:py-4 sm:text-sm sm:tracking-[0.18em]')}
                 >
-                  Weiger alle cookies
+                  Weigeren
                 </button>
                 <button
                   type="button"
@@ -85,10 +82,10 @@ export function ConsentBanner({
                     }
                   }}
                   className={cn(
-                    'inline-flex w-full items-center justify-center rounded-full border border-white/10 bg-white/[0.03] px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-white transition hover:border-white/25 hover:text-white sm:px-7 sm:py-4 sm:text-sm',
+                    'inline-flex w-full items-center justify-center rounded-full border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white transition hover:border-white/25 hover:text-white sm:px-7 sm:py-4 sm:text-sm sm:tracking-[0.18em]',
                   )}
                 >
-                  {showPreferences ? 'Bewaar instellingen' : analyticsEnabled ? 'Analytics uitschakelen' : 'Analytics inschakelen'}
+                  {showPreferences ? 'Bewaar' : analyticsEnabled ? 'Analytics uit' : 'Alleen analytics'}
                 </button>
               </div>
               {isManageMode ? (
