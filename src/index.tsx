@@ -9,7 +9,7 @@ import { PrivacyOverlay } from './components/PrivacyOverlay';
 import { QuizModal } from './components/QuizModal';
 import { SectionHeader } from './components/SectionHeader';
 import { benefits, COMPANY_EMAIL, faqs, IMAGES, pillars, quizSteps, testimonials, WEB3FORMS_KEY, type PackageKey, type QuizAnswers, type TrainingFrequencyKey } from './data/siteContent';
-import { APP_ROUTE_CHANGE_EVENT, getConsentPreferences, hasConsentChoice, setConsentPreferences, setVirtualRoute, syncClarityPageContext, trackEvent, trackPageView, triggerInitialAnalyticsHit, type ConsentPreferences } from './lib/tracking';
+import { APP_ROUTE_CHANGE_EVENT, getConsentPreferences, hasConsentChoice, setConsentPreferences, setVirtualRoute, syncClarityPageContext, clarityEvent, trackEvent, trackPageView, triggerInitialAnalyticsHit, type ConsentPreferences } from './lib/tracking';
 import { cn, primaryButtonClass } from './lib/utils';
 
 function sanitizeText(value: string, maxLength = 200) {
@@ -33,6 +33,31 @@ function sanitizeSubmissionAnswers(answers: QuizAnswers): QuizAnswers {
     level: sanitizeText(answers.level, 120),
     commitment: sanitizeText(answers.commitment, 120),
   };
+}
+
+async function postToWeb3Forms(payload: Record<string, string>): Promise<boolean> {
+  // Try twice with a timeout, so a slow connection or a hiccup at Web3Forms
+  // doesn't silently lose a lead.
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ access_key: WEB3FORMS_KEY, ...payload }),
+        signal: controller.signal,
+      });
+      const json = (await response.json().catch(() => ({}))) as { success?: boolean };
+      if (json.success) return true;
+    } catch {
+      // network error or timeout: retry once
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+    if (attempt === 1) await new Promise((resolve) => window.setTimeout(resolve, 1500));
+  }
+  return false;
 }
 
 function getPackageKeyFromPath(pathname: string): PackageKey | null {
@@ -524,39 +549,28 @@ export default function SportLandingPage() {
   async function submitLead(answers: QuizAnswers) {
     const safeAnswers = sanitizeSubmissionAnswers(answers);
 
-    try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          subject: 'Nieuwe My Humble trial aanvraag',
-          from_name: 'My Humble Website',
-          replyto: safeAnswers.email,
-          name: safeAnswers.firstName,
-          email: safeAnswers.email,
-          phone: safeAnswers.phone,
-          email_to: COMPANY_EMAIL,
-          message:
-            `Nieuwe aanvraag voor My Humble.\n\n` +
-            `Naam: ${safeAnswers.firstName}\n` +
-            `Email: ${safeAnswers.email}\n` +
-            `Telefoon: ${safeAnswers.phone}\n\n` +
-            `Geslacht: ${safeAnswers.gender}\n` +
-            `Lengte: ${safeAnswers.height} cm\n` +
-            `Gewicht: ${safeAnswers.weight} kg\n\n` +
-            `Doel: ${safeAnswers.goal}\n` +
-            `Niveau: ${safeAnswers.level}\n` +
-            `Commitment: ${safeAnswers.commitment}`,
-        }),
-      });
-      const json = (await response.json()) as { success?: boolean };
-      trackEvent('lead_submitted', { lead_type: 'quiz', status: json.success ? 'success' : 'error' });
-      return Boolean(json.success);
-    } catch {
-      trackEvent('lead_submitted', { lead_type: 'quiz', status: 'error' });
-      return false;
-    }
+    const ok = await postToWeb3Forms({
+      subject: 'Nieuwe My Humble trial aanvraag',
+      from_name: 'My Humble Website',
+      replyto: safeAnswers.email,
+      name: safeAnswers.firstName,
+      email: safeAnswers.email,
+      phone: safeAnswers.phone,
+      message:
+        `Nieuwe aanvraag voor My Humble.\n\n` +
+        `Naam: ${safeAnswers.firstName}\n` +
+        `Email: ${safeAnswers.email}\n` +
+        `Telefoon: ${safeAnswers.phone}\n\n` +
+        `Geslacht: ${safeAnswers.gender}\n` +
+        `Lengte: ${safeAnswers.height} cm\n` +
+        `Gewicht: ${safeAnswers.weight} kg\n\n` +
+        `Doel: ${safeAnswers.goal}\n` +
+        `Niveau: ${safeAnswers.level}\n` +
+        `Commitment: ${safeAnswers.commitment}`,
+    });
+    trackEvent('lead_submitted', { lead_type: 'quiz', status: ok ? 'success' : 'error' });
+    clarityEvent(ok ? 'intake_verstuurd' : 'intake_verzenden_mislukt');
+    return ok;
   }
 
   async function submitPackageRequest(packageKey: PackageKey, answers: QuizAnswers, trainingFrequency?: TrainingFrequencyKey) {
@@ -588,71 +602,50 @@ export default function SportLandingPage() {
             : '3 keer per week'
         : '';
 
-    try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          subject: `[Pakketaanvraag] ${packageLabel}${frequencyLabel ? ` - ${frequencyLabel}` : ''}`,
-          from_name: `${packageLabel} aanvraag`,
-          replyto: safeAnswers.email,
-          name: safeAnswers.firstName,
-          email: safeAnswers.email,
-          phone: safeAnswers.phone,
-          email_to: COMPANY_EMAIL,
-          package_name: packageLabel,
-          training_frequency: frequencyLabel,
-          message:
-            `PAKKETGEKOZEN\n` +
-            `====================\n` +
-            `Pakket: ${packageLabel}\n` +
-            (frequencyLabel ? `Trainingsfrequentie: ${frequencyLabel}\n` : '') +
-            `====================\n\n` +
-            `CONTACTGEGEVENS\n` +
-            `Naam: ${safeAnswers.firstName}\n` +
-            `Email: ${safeAnswers.email}\n` +
-            `Telefoon: ${safeAnswers.phone}\n\n` +
-            `PROFIEL\n` +
-            `Geslacht: ${safeAnswers.gender}\n` +
-            `Lengte: ${safeAnswers.height} cm\n` +
-            `Gewicht: ${safeAnswers.weight} kg\n\n` +
-            `INTAKE\n` +
-            `Doel: ${safeAnswers.goal}\n` +
-            `Niveau: ${safeAnswers.level}\n` +
-            `Commitment: ${safeAnswers.commitment}\n` +
-            `\nActie: Bezoeker heeft gekozen voor ${packageLabel} en verwacht contact van een trainer.`,
-        }),
-      });
+    const ok = await postToWeb3Forms({
+      subject: `[Pakketaanvraag] ${packageLabel}${frequencyLabel ? ` - ${frequencyLabel}` : ''}`,
+      from_name: `${packageLabel} aanvraag`,
+      replyto: safeAnswers.email,
+      name: safeAnswers.firstName,
+      email: safeAnswers.email,
+      phone: safeAnswers.phone,
+      package_name: packageLabel,
+      training_frequency: frequencyLabel,
+      message:
+        `PAKKETGEKOZEN\n` +
+        `====================\n` +
+        `Pakket: ${packageLabel}\n` +
+        (frequencyLabel ? `Trainingsfrequentie: ${frequencyLabel}\n` : '') +
+        `====================\n\n` +
+        `CONTACTGEGEVENS\n` +
+        `Naam: ${safeAnswers.firstName}\n` +
+        `Email: ${safeAnswers.email}\n` +
+        `Telefoon: ${safeAnswers.phone}\n\n` +
+        `PROFIEL\n` +
+        `Geslacht: ${safeAnswers.gender}\n` +
+        `Lengte: ${safeAnswers.height} cm\n` +
+        `Gewicht: ${safeAnswers.weight} kg\n\n` +
+        `INTAKE\n` +
+        `Doel: ${safeAnswers.goal}\n` +
+        `Niveau: ${safeAnswers.level}\n` +
+        `Commitment: ${safeAnswers.commitment}\n` +
+        `\nActie: Bezoeker heeft gekozen voor ${packageLabel} en verwacht contact van een trainer.`,
+    });
 
-      const json = (await response.json()) as { success?: boolean };
+    trackEvent('program_contact_requested', {
+      status: ok ? 'success' : 'error',
+      package_name: packageKey,
+      training_frequency: trainingFrequency ?? '',
+    });
+    clarityEvent(ok ? 'pakket_aangevraagd' : 'pakket_aanvraag_mislukt');
 
-      if (json.success) {
-        setQuizOpen(false);
-        trackEvent('program_contact_requested', {
-          status: 'success',
-          package_name: packageKey,
-          training_frequency: trainingFrequency ?? '',
-        });
-        setPackageNotice({
-          type: 'success',
-          title: 'Aanvraag ontvangen',
-          message:
-            'Dank voor je aanvraag. Een trainer van My Humble neemt binnenkort contact met je op om samen de volgende stap door te nemen.',
-        });
-        return;
-      }
-    } catch {
-      trackEvent('program_contact_requested', {
-        status: 'error',
-        package_name: packageKey,
-        training_frequency: trainingFrequency ?? '',
-      });
+    if (ok) {
+      setQuizOpen(false);
       setPackageNotice({
-        type: 'error',
-        title: 'Aanvraag niet verwerkt',
+        type: 'success',
+        title: 'Aanvraag ontvangen',
         message:
-          'Er ging iets mis bij het verwerken van je aanvraag. Probeer het opnieuw of neem direct contact op via info@myhumble.nl.',
+          'Dank voor je aanvraag. Een trainer van My Humble neemt binnenkort contact met je op om samen de volgende stap door te nemen.',
       });
       return;
     }
@@ -660,8 +653,7 @@ export default function SportLandingPage() {
     setPackageNotice({
       type: 'error',
       title: 'Aanvraag niet verwerkt',
-      message:
-        'Er ging iets mis bij het verwerken van je aanvraag. Probeer het opnieuw of neem direct contact op via info@myhumble.nl.',
+      message: `Er ging iets mis bij het verzenden. Mail ons direct via ${COMPANY_EMAIL} met je naam en telefoonnummer, dan nemen we vandaag nog contact met je op.`,
     });
   }
 

@@ -1,5 +1,6 @@
 export const WEB3FORMS_KEY = '8bc1da31-f069-480a-9197-408c6464efab';
 export const COMPANY_EMAIL = 'info@myhumble.nl';
+export const WHATSAPP_NUMBER = '31638396331';
 
 export const LOGO_SRC = '/assets/my-humble-logo.jpg';
 

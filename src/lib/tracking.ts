@@ -154,18 +154,36 @@ function updateGoogleConsent(analyticsGranted: boolean) {
   });
 }
 
+let clarityIdentified = false;
+
+export function clarityEvent(name: string) {
+  if (!isBrowser() || typeof window.clarity !== 'function') return;
+  window.clarity('event', name);
+}
+
+export function clarityTag(key: string, value: string) {
+  if (!isBrowser() || typeof window.clarity !== 'function') return;
+  window.clarity('set', key, value);
+}
+
 export function syncClarityPageContext(pageName?: string) {
   if (!isBrowser() || typeof window.clarity !== 'function') return;
 
   const pagePath = `${window.location.pathname}${window.location.hash}`;
-  const pageId = normalizeClarityPageId(pagePath);
-  const sessionId = getSessionId();
   const friendlyName = pageName || document.title || pagePath;
 
-  // Give Clarity explicit page/session context for SPA route changes.
-  window.clarity('identify', sessionId, sessionId, pageId, friendlyName);
+  // Identify once per visit. Passing a new custom page id on every virtual route
+  // made Clarity split one visit into many separate recordings (and new user ids
+  // when cookies are declined). Route changes are now tags + events instead.
+  if (!clarityIdentified) {
+    const sessionId = getSessionId();
+    window.clarity('identify', sessionId, sessionId);
+    clarityIdentified = true;
+  }
+
   window.clarity('set', 'page_path', pagePath);
   window.clarity('set', 'page_title', friendlyName);
+  window.clarity('event', `route${normalizeClarityPageId(pagePath).replace(/\//g, '_')}`);
 }
 
 export function setConsentPreferences(preferences: Pick<ConsentPreferences, 'analytics'>) {

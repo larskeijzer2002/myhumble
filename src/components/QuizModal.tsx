@@ -1,8 +1,8 @@
 import type { FormEvent, ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import type { PackageKey, PackagePlan, QuizAnswers, QuizStep, TrainingFrequencyKey } from '../data/siteContent';
-import { packages } from '../data/siteContent';
-import { pushDataLayerEvent, setVirtualRoute, trackEvent, trackPageView } from '../lib/tracking';
+import { COMPANY_EMAIL, packages, WHATSAPP_NUMBER } from '../data/siteContent';
+import { clarityEvent, pushDataLayerEvent, setVirtualRoute, trackEvent, trackPageView } from '../lib/tracking';
 import { cn, ghostButtonClass, primaryButtonClass } from '../lib/utils';
 
 type SubmitStatus = {
@@ -526,7 +526,34 @@ function isValidPhone(value: string) {
   // Dutch landline: 0101234567, 0151234567, +31151234567, 0031151234567
   const isDutchLandline = /^(?:\+31|0031|0)(?:1\d{8}|[2-5]\d{8}|7\d{8}|8\d{8}|9\d{8})$/.test(normalized);
 
-  return isDutchMobile || isDutchLandline;
+  // Belgian mobile (04xxxxxxxx) and any international number in +/00 format
+  const isBelgianMobile = /^04\d{8}$/.test(normalized);
+  const isInternational = /^(?:\+|00)[1-9]\d{7,14}$/.test(normalized);
+
+  return isDutchMobile || isDutchLandline || isBelgianMobile || isInternational;
+}
+
+function buildFallbackWhatsapp(answers: QuizAnswers) {
+  const text =
+    `Hoi My Humble! Het intakeformulier lukte niet, hierbij mijn gegevens:\n` +
+    `Naam: ${answers.firstName}\n` +
+    `E-mail: ${answers.email}\n` +
+    `Telefoon: ${answers.phone}\n` +
+    `Doel: ${answers.goal}`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
+function buildFallbackMailto(answers: QuizAnswers) {
+  const subject = 'Intake My Humble';
+  const body =
+    `Hoi My Humble,\n\nHet intakeformulier lukte niet, hierbij mijn gegevens:\n\n` +
+    `Naam: ${answers.firstName}\n` +
+    `E-mail: ${answers.email}\n` +
+    `Telefoon: ${answers.phone}\n\n` +
+    `Doel: ${answers.goal}\n` +
+    `Niveau: ${answers.level}\n` +
+    `Commitment: ${answers.commitment}\n`;
+  return `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export function QuizModal({
@@ -652,6 +679,7 @@ export function QuizModal({
 
     if (currentStep?.key === 'details' && submitStatus.type !== 'success') {
       setVirtualRoute('/intake/contact-afhaak');
+      clarityEvent('intake_contact_afgehaakt');
       trackPageView('Contactgegevens afgehaakt');
       pushDataLayerEvent('myhumble_contact_details_abandoned', {
         quiz_step_key: currentStep.key,
@@ -698,7 +726,7 @@ export function QuizModal({
     }
 
     if (!isValidPhone(answers.phone)) {
-      nextErrors.phone = 'Vul een geldig Nederlands telefoonnummer in.';
+      nextErrors.phone = 'Vul een geldig telefoonnummer in (bijv. 0612345678 of +32 470 12 34 56).';
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -733,7 +761,10 @@ export function QuizModal({
         quiz_step_index: step + 1,
       });
       trackEvent('quiz_submitted', { status: 'error' });
-      setSubmitStatus({ type: 'error', message: 'Er ging iets mis met het verzenden van de aanvraag.' });
+      setSubmitStatus({
+        type: 'error',
+        message: 'Het verzenden lukte niet. Geen zorgen: stuur je gegevens met één klik via WhatsApp of e-mail hieronder, dan nemen we persoonlijk contact met je op.',
+      });
     }
   }
 
@@ -947,6 +978,26 @@ export function QuizModal({
             )}
           >
             {submitStatus.message}
+            {submitStatus.type === 'error' ? (
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                <a
+                  href={buildFallbackWhatsapp(answers)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => clarityEvent('intake_fallback_whatsapp_geklikt')}
+                  className={cn(primaryButtonClass, 'flex-1')}
+                >
+                  Via WhatsApp
+                </a>
+                <a
+                  href={buildFallbackMailto(answers)}
+                  onClick={() => clarityEvent('intake_fallback_mail_geklikt')}
+                  className={cn(ghostButtonClass, 'flex-1')}
+                >
+                  Via e-mail
+                </a>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
